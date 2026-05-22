@@ -1,49 +1,49 @@
 package com.magistumod.common.storage;
 
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import com.magistumod.entity.EnumFactions;
 import java.util.UUID;
+import java.util.HashMap;
+import java.util.Map;
 
-public class StorageHelper
-{
-	public static String getCoalition(UUID playerId)
-	{
-		return StorageHandler.uuidToCoalitionMap.get(playerId);
-	}
-	
-	public static UUID getCoalitionOwner(String coalitionName) 
-	{
-		return ((List<UUID>)StorageHandler.coalitionToUuidsMap.get(coalitionName)).get(0);
-	}
-	
-	public static List<UUID> getCoalitionPlayers(String coalitionName) 
-	{
-		return StorageHandler.coalitionToUuidsMap.get(coalitionName);
-	}
-	
-	public static Set<String> getCoalitionSet() 
-	{
-		return StorageHandler.coalitionSettingsMap.keySet();
-	}
-	
-	public static boolean getCoalitionSetting(String coalitionName, String setting) 
-	{
-		return ((Boolean)((Map)StorageHandler.coalitionSettingsMap.get(coalitionName)).get(setting)).booleanValue();
-	}
-	
-	public static void setCoalitionSetting(String coalitionName, String setting, boolean value) 
-	{
-		((Map<String, Boolean>)StorageHandler.coalitionSettingsMap.get(coalitionName)).put(setting, Boolean.valueOf(value));
-	}
-	
-	public static boolean isPlayerInCoalition(UUID playerId) 
-	{
-		return StorageHandler.uuidToCoalitionMap.containsKey(playerId);
-	}
-	
-	public static boolean doesCoalitionExist(String coalitionName) 
-	{
-		return (coalitionName == null) ? false : StorageHandler.coalitionToUuidsMap.containsKey(coalitionName);
-	}
+/**
+ * Helper class for managing faction and coalition data
+ * Stores faction information for players and entities
+ */
+public class StorageHelper {
+    private static Map<UUID, EnumFactions> playerFactions = new HashMap<>();
+
+    /**
+     * Set the faction for a player
+     */
+    public static void setFaction(UUID playerUUID, EnumFactions faction) {
+        if (faction == null || faction == EnumFactions.UNDEFINED) {
+            playerFactions.remove(playerUUID);
+        } else {
+            playerFactions.put(playerUUID, faction);
+        }
+    }
+
+    /**
+     * Get the faction for a player
+     */
+    public static EnumFactions getFaction(UUID playerUUID) {
+        EnumFactions faction = playerFactions.get(playerUUID);
+        return faction != null ? faction : EnumFactions.UNDEFINED;
+    }
+
+    /**
+     * Check if a player is in the same faction as another
+     */
+    public static boolean isAlly(UUID player1, UUID player2) {
+        EnumFactions faction1 = getFaction(player1);
+        EnumFactions faction2 = getFaction(player2);
+        return faction1.isAlliedWith(faction2);
+    }
+
+    /**
+     * Clear all player faction data
+     */
+    public static void clear() {
+        playerFactions.clear();
+    }
 }
